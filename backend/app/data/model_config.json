@@ -1,0 +1,26 @@
+{
+  "currency": "USD",
+  "models": [
+    {
+      "id": "gpt-4o-mini", "provider": "OpenAI", "model_type": "closed", "modalities": ["text", "image", "audio"],
+      "context_limit": 128000, "max_output_tokens": 16384,
+      "pricing_usd_per_million_tokens": {"input": 0.15, "output": 0.60},
+      "rate_limits": "Varies by usage tier; verify provider account limits", "knowledge_cutoff": "2023-10",
+      "date_checked": "2026-12-28", "source_url": "https://platform.openai.com/docs/models/gpt-4o-mini"
+    },
+    {
+      "id": "claude-3-5-sonnet-20240620", "provider": "Anthropic", "model_type": "closed", "modalities": ["text", "image"],
+      "context_limit": 200000, "max_output_tokens": 8192,
+      "pricing_usd_per_million_tokens": {"input": "unknown", "output": "unknown"},
+      "rate_limits": "Varies by usage tier; verify provider account limits", "knowledge_cutoff": "2024-07",
+      "date_checked": "2026-12-28", "source_url": "https://docs.anthropic.com/en/docs/about-claude/models"
+    },
+    {
+      "id": "llama-3.1-8b-instant", "provider": "Meta", "model_type": "open-weight", "modalities": ["text"],
+      "context_limit": 128000, "max_output_tokens": "unknown",
+      "pricing_usd_per_million_tokens": {"input": "unknown", "output": "unknown"},
+      "rate_limits": "unknown", "knowledge_cutoff": "2024-06",
+      "date_checked": "2026-12-28", "source_url": "https://llama.meta.com/llama3"
+    }
+  ]
+}

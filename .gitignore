@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+uploads/
+model_cache/
+model_caches/
+.cache/
+.huggingface/
+node_modules/
+dist/
+.DS_Store
