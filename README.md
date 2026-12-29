@@ -1,12 +1,27 @@
-# Syllabus Align Quiz — Module 1
+# Syllabus Align Quiz — Modules 1 & 2
 
-A teacher-facing content intake and tokenization workspace. Module 1 covers PDF/image/video extraction, editable extracted text, language detection, tokenizer comparison, token economics, model reference data, and AI concept explainers. Lesson-plan and quiz generation are intentionally out of scope.
+A college Generative AI project workspace.
+
+- **Module 1:** Content intake & tokenization (PDF/image/video extraction, editable extracted text, language detection, tokenizer comparison, token economics, model reference data, AI concept explainers).
+- **Module 2:** Foundations of Generative Models (next-token probability viewer & autoregressive stepping, decoding playground comparing temperature / top-k / top-p, educational self-attention & multi-head attention viewer, Transformer block explainers with interactive positional encoding & LayerNorm demos, BERT vs GPT vs T5 comparison/demos, and scaling / pre-training / fine-tuning / alignment / limitations explainers).
+
+Lesson-plan/quiz generation, RAG, vector stores, and actual fine-tuning remain out of scope.
 
 ## Architecture
-- `frontend/`: React + TypeScript + Vite dashboard.
-- `backend/`: FastAPI routes, extraction/tokenization/cost services, MongoDB persistence.
-- `backend/app/data/model_config.json`: sole source of model metadata and pricing.
-- MongoDB collections: `materials`, `extracted_contents`, `extraction_jobs`. Token arrays and model configurations are not persisted.
+- `frontend/`: React + TypeScript + Vite dashboard (`Module 1` and `Module 2` switcher).
+- `backend/`: FastAPI routes, extraction/tokenization/cost services (Module 1), CPU model runtime/generation/attention/architecture services (Module 2), and MongoDB persistence (Module 1 only).
+- `backend/app/data/model_config.json`: sole source of Module 1 model metadata and pricing.
+- MongoDB collections (Module 1): `materials`, `extracted_contents`, `extraction_jobs`. Token arrays and model configurations are not persisted.
+
+## Module 2 Local CPU Models & Language Scope
+Module 2 uses small local CPU checkpoints configured via environment variables (see `.env.example`):
+- `distilgpt2` (decoder-only GPT) — next-token prediction, autoregressive stepping, decoding comparison, and continuation demo.
+- `bert-base-uncased` (encoder-only BERT) — masked token prediction demo.
+- `t5-small` (encoder–decoder T5) — text-to-text demo.
+
+> **Important:** These three demo models are **English-focused**. Performance on non-English or code-mixed text may be unreliable. Attention visualisations use transparent educational NumPy calculations and are explicitly labeled as demonstrations (not extracted weights from a loaded model).
+
+When Python packages (`transformers`, `torch`, `sentencepiece`) or cached model files are unavailable, Module 2 API endpoints return descriptive `503` errors with instructions.
 
 ## Requirements
 - Python 3.11+
