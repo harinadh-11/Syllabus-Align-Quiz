@@ -9,6 +9,12 @@ class Settings(BaseSettings):
     max_image_mb: int = 10
     max_video_mb: int = 200
     max_video_minutes: int = 10
+    module2_cache_dir: str = "model_cache/huggingface"
+    module2_gpt_model: str = "distilgpt2"
+    module2_bert_model: str = "bert-base-uncased"
+    module2_t5_model: str = "t5-small"
+    module2_max_new_tokens: int = 24
+    module2_local_files_only: bool = False
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 settings = Settings()
