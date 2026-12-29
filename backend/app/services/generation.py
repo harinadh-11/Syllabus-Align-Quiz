@@ -109,9 +109,9 @@ def get_next_token_distribution(
     top_k: int = 10,
     temperature: float = 1.0,
 ) -> dict[str, Any]:
+    tokenizer, model = load_gpt_model()
     import torch
 
-    tokenizer, model = load_gpt_model()
     inputs = tokenizer(prompt, return_tensors="pt")
     with torch.no_grad():
         outputs = model(**inputs)
@@ -140,9 +140,9 @@ def generate_single_step(
     seed: int | None = None,
     top_n_candidates: int = 8,
 ) -> dict[str, Any]:
+    tokenizer, model = load_gpt_model()
     import torch
 
-    tokenizer, model = load_gpt_model()
     inputs = tokenizer(prompt, return_tensors="pt")
     with torch.no_grad():
         outputs = model(**inputs)
@@ -183,9 +183,9 @@ def compare_decoding_strategies(
     seed: int = 42,
     configs: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
+    tokenizer, model = load_gpt_model()
     import torch
 
-    tokenizer, model = load_gpt_model()
     if not configs:
         configs = [
             {"label": "Temperature 0.3", "temperature": 0.3, "top_k": 0, "top_p": 1.0},
