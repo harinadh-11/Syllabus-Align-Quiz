@@ -1,7 +1,11 @@
 ﻿from fastapi import APIRouter, HTTPException
 
-from ..schemas.module2 import GenerateStepRequest, NextTokenRequest
-from ..services.generation import generate_single_step, get_next_token_distribution
+from ..schemas.module2 import DecodeCompareRequest, GenerateStepRequest, NextTokenRequest
+from ..services.generation import (
+    compare_decoding_strategies,
+    generate_single_step,
+    get_next_token_distribution,
+)
 from ..services.model_runtime import ModelUnavailableError, get_runtime_status
 
 router = APIRouter(prefix="/api/module2", tags=["module2"])
@@ -37,6 +41,22 @@ def generate_step(payload: GenerateStepRequest):
             top_p=payload.top_p,
             seed=payload.seed,
             top_n_candidates=payload.top_n_candidates,
+        )
+    except ModelUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/decode/compare")
+def decode_compare(payload: DecodeCompareRequest):
+    try:
+        cfg_dicts = [c.model_dump() for c in payload.configs] if payload.configs else None
+        return compare_decoding_strategies(
+            prompt=payload.prompt,
+            max_new_tokens=payload.max_new_tokens,
+            seed=payload.seed,
+            configs=cfg_dicts,
         )
     except ModelUnavailableError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
