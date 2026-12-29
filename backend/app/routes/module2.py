@@ -1,11 +1,13 @@
-﻿from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException
 
 from ..schemas.module2 import (
+    ArchitectureDemoRequest,
     AttentionDemoRequest,
     DecodeCompareRequest,
     GenerateStepRequest,
     NextTokenRequest,
 )
+from ..services.architectures import get_architecture_comparison, run_architecture_demo
 from ..services.attention import compute_attention_demo
 from ..services.generation import (
     compare_decoding_strategies,
@@ -79,5 +81,24 @@ def attention_demo(payload: AttentionDemoRequest):
             causal_mask=payload.causal_mask,
             d_model=payload.d_model,
         )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/architectures")
+def architectures():
+    return get_architecture_comparison()
+
+
+@router.post("/architectures/demo")
+def architecture_demo(payload: ArchitectureDemoRequest):
+    try:
+        return run_architecture_demo(
+            payload.family,
+            payload.text,
+            max_new_tokens=payload.max_new_tokens,
+        )
+    except ModelUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
