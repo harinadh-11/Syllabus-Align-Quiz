@@ -1,6 +1,12 @@
 ﻿from fastapi import APIRouter, HTTPException
 
-from ..schemas.module2 import DecodeCompareRequest, GenerateStepRequest, NextTokenRequest
+from ..schemas.module2 import (
+    AttentionDemoRequest,
+    DecodeCompareRequest,
+    GenerateStepRequest,
+    NextTokenRequest,
+)
+from ..services.attention import compute_attention_demo
 from ..services.generation import (
     compare_decoding_strategies,
     generate_single_step,
@@ -61,4 +67,17 @@ def decode_compare(payload: DecodeCompareRequest):
     except ModelUnavailableError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/attention/demo")
+def attention_demo(payload: AttentionDemoRequest):
+    try:
+        return compute_attention_demo(
+            payload.text,
+            num_heads=payload.num_heads,
+            causal_mask=payload.causal_mask,
+            d_model=payload.d_model,
+        )
+    except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
