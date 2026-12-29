@@ -63,9 +63,9 @@ def get_architecture_comparison() -> dict[str, Any]:
 
 
 def _demo_bert(text: str) -> dict[str, Any]:
+    tokenizer, model = load_bert_model()
     import torch
 
-    tokenizer, model = load_bert_model()
     if tokenizer.mask_token not in text:
         raise ValueError(
             f"BERT masked-LM demo requires the '{tokenizer.mask_token}' token in the input text."
@@ -99,9 +99,9 @@ def _demo_bert(text: str) -> dict[str, Any]:
 
 
 def _demo_gpt(text: str, max_new_tokens: int) -> dict[str, Any]:
+    tokenizer, model = load_gpt_model()
     import torch
 
-    tokenizer, model = load_gpt_model()
     inputs = tokenizer(text, return_tensors="pt")
     with torch.no_grad():
         generated = model.generate(
@@ -123,9 +123,9 @@ def _demo_gpt(text: str, max_new_tokens: int) -> dict[str, Any]:
 
 
 def _demo_t5(text: str, max_new_tokens: int) -> dict[str, Any]:
+    tokenizer, model = load_t5_model()
     import torch
 
-    tokenizer, model = load_t5_model()
     inputs = tokenizer(text, return_tensors="pt", truncation=True, max_length=256)
     with torch.no_grad():
         generated = model.generate(
