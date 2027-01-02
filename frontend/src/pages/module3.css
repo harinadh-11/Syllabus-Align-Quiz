@@ -1,0 +1,16 @@
+.studio fieldset {border:0;padding:0;min-width:0}
+.studio article {margin:1rem 0;overflow-wrap:anywhere}
+.studio .fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:1rem;margin:1rem 0}
+.studio label {display:block;font-weight:600;margin:.5rem 0}
+.studio input:not([type=checkbox]),.studio select,.studio textarea {display:block;width:100%;padding:.8rem;border:1px solid #bbcaca;border-radius:10px;font:inherit}
+.studio input[type=checkbox] {width:auto;margin-right:.75rem}
+.studio details {padding:.8rem 0;border-bottom:1px solid #ccdada}
+.studio summary {cursor:pointer;font-weight:600}
+.studio .results {max-height:320px;overflow:auto}
+.studio button {margin:.35rem}
+.studio [role=status]:not(:empty) {position:sticky;bottom:1rem;background:#173049;color:white;padding:1rem;border-radius:1rem}
+.studio pre {display:none}
+@media print {
+  .studio fieldset,.studio header,.studio button,.studio textarea,.studio [role=status],footer {display:none}
+  .studio pre {display:block;white-space:pre-wrap;font:inherit}
+}

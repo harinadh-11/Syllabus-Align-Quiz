@@ -105,3 +105,18 @@ async def quiz(p: Plan):
     output = await generate(Quiz, task, rows)
     validate_quiz(output["items"], p)
     return dict(output=output, sources=rows, missing=missing)
+
+
+from ..database.mongo import db
+from datetime import datetime, timezone
+
+
+@router.post("/save")
+async def save(draft: dict):
+    await db.generations.insert_one({"draft": draft, "saved": datetime.now(timezone.utc)})
+    return {"saved": True}
+
+
+@router.get("/history")
+async def history():
+    return [r["draft"] async for r in db.generations.find().sort("saved", -1).limit(25)]
