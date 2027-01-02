@@ -20,7 +20,8 @@ def validate_upload(path: Path, size: int):
         if probe.returncode != 0: raise ValueError("Unable to inspect video duration; ffprobe is required")
         if float(probe.stdout.strip() or 0) > settings.max_video_minutes * 60: raise ValueError("Video exceeds 10-minute limit")
 
-def extract_file(path: Path) -> str:
+def extract_file(path: Path, sources=None) -> str:
+    sources = [] if sources is None else sources
     ext = path.suffix.lower()
     if ext == ".pdf":
         chunks = []
@@ -33,6 +34,7 @@ def extract_file(path: Path) -> str:
                     image = Image.open(io.BytesIO(pix.tobytes("png")))
                     text = pytesseract.image_to_string(image, lang="eng+tel+hin")
                 chunks.append(text)
+                sources.append({"location": f"Page {page.number + 1}", "text": text})
         return "\n\n".join(chunks).strip()
     if ext in {".png", ".jpg", ".jpeg"}:
         return pytesseract.image_to_string(Image.open(path), lang="eng+tel+hin").strip()
@@ -40,5 +42,7 @@ def extract_file(path: Path) -> str:
         from faster_whisper import WhisperModel
         model = WhisperModel("small", device="cpu", compute_type="int8", download_root="model_cache/faster-whisper")
         segments, _ = model.transcribe(str(path), vad_filter=True)
-        return " ".join(segment.text.strip() for segment in segments).strip()
+        for s in segments:
+            sources.append({"location": f"{s.start:.1f}-{s.end:.1f}s", "text": s.text.strip()})
+        return " ".join(s["text"] for s in sources).strip()
     raise ValueError("Unsupported file type")

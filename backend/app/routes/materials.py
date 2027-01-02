@@ -13,9 +13,10 @@ router = APIRouter(prefix="/api/materials", tags=["materials"])
 async def run_extraction(material_id: str, file_path: str):
     await extraction_jobs.update_one({"material_id": material_id}, {"$set": {"status": "processing", "updated_at": datetime.now(timezone.utc)}})
     try:
-        text = extract_file(Path(file_path))
+        sources = []
+        text = extract_file(Path(file_path), sources)
         if not text.strip(): raise ValueError("No readable text found")
-        await extracted_contents.replace_one({"material_id": material_id}, {"material_id": material_id, "original_text": text, "edited_text": text, "language": detect_language(text)}, upsert=True)
+        await extracted_contents.replace_one({"material_id": material_id}, {"material_id": material_id, "segments": sources, "original_text": text, "edited_text": text, "language": detect_language(text)}, upsert=True)
         await extraction_jobs.update_one({"material_id": material_id}, {"$set": {"status": "done", "error": None, "updated_at": datetime.now(timezone.utc)}})
         await materials.update_one({"id": material_id}, {"$set": {"status": "done"}})
     except Exception as exc:
