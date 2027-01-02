@@ -71,3 +71,37 @@ async def lesson(p: Plan):
     if sum(item["minutes"] for item in output["items"]) != p.minutes:
         raise HTTPException(502, "Lesson duration mismatch. Retry.")
     return dict(output=output, sources=rows, missing=missing)
+
+
+class Question(Evidence):
+    question: str = Field(min_length=3)
+    choices: list[str]
+    answer: str = Field(min_length=1)
+    explanation: str = Field(min_length=1)
+
+
+class Quiz(BaseModel):
+    items: list[Question]
+
+
+def validate_quiz(items, p):
+    if len(items) != p.count or len({i["question"].strip().casefold() for i in items}) != p.count:
+        raise HTTPException(502, "Incomplete or duplicate questions. Try fewer questions.")
+    for item in items:
+        choices = [v.strip().casefold() for v in item["choices"]]
+        expected = {"MCQ": 4, "True/False": 2}.get(p.kind, 0)
+        if (len(choices) != expected or len(set(choices)) != expected or "" in choices
+                or (expected and item["answer"].strip().casefold() not in choices)
+                or (expected == 2 and set(choices) != {"true", "false"})):
+            raise HTTPException(502, "Invalid answer choices. Retry.")
+
+
+@router.post("/create/quiz")
+async def quiz(p: Plan):
+    rows, missing = await worker(gather, await current(p.ids), p)
+    task = (f"Make {p.count} unique {p.difficulty} {p.kind} questions for grade {p.grade}, "
+            f"{p.subject}, {p.chapter}. Use four choices for MCQ, True and False for True/False, "
+            "otherwise empty choices. Copy the correct choice as answer when choices exist.")
+    output = await generate(Quiz, task, rows)
+    validate_quiz(output["items"], p)
+    return dict(output=output, sources=rows, missing=missing)
