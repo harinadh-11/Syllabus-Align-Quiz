@@ -120,3 +120,22 @@ async def save(draft: dict):
 @router.get("/history")
 async def history():
     return [r["draft"] async for r in db.generations.find().sort("saved", -1).limit(25)]
+
+
+from ..services.rag.evaluation import evaluate, benchmark
+
+
+class Cases(BaseModel):
+    ids: list[str] = Field(min_length=1)
+    cases: dict[str, list[str]] = Field(min_length=1)
+    k: int = Field(ge=1, le=15)
+
+
+@router.post("/evaluate")
+async def evaluate_cases(p: Cases):
+    rows = await current(p.ids)
+    valid = {r["_id"] for r in rows}
+    if any(not labels or not set(labels) <= valid for labels in p.cases.values()):
+        raise HTTPException(422, "Use current passage IDs from the selected materials.")
+    return (await worker(evaluate, rows, p.cases, p.k) +
+            await worker(benchmark, rows, list(p.cases), p.k))

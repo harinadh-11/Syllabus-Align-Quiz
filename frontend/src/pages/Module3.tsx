@@ -19,6 +19,8 @@ export default function Module3({materials,back}:{materials:Material[];back:()=>
   const [draft,edit]=useState<Draft>()
   const [history,list]=useState<Draft[]>([])
   const [message,tell]=useState('')
+  const [labels,label]=useState('')
+  const [report,reportSet]=useState<Record<string,number>[]>([])
   const [busy,lock]=useState(false)
   function field(key:keyof typeof defaults,label:string,options?:string[]){
     const value=p[key]
@@ -30,7 +32,8 @@ export default function Module3({materials,back}:{materials:Material[];back:()=>
   async function run(action:string){
     lock(true);tell('Working on '+action+'?')
     try{
-      if(action==='history') list(await request<Draft[]>('/module3/history'))
+      if(action==='evaluate') reportSet(await post('evaluate',{ids,k:p.k,cases:JSON.parse(labels)}))
+      else if(action==='history') list(await request<Draft[]>('/module3/history'))
       else if(action==='save') await post('save',draft)
       else {
         if(!ids.length) throw Error('Select a ready material first.')
@@ -87,6 +90,14 @@ export default function Module3({materials,back}:{materials:Material[];back:()=>
         <button onClick={()=>run('lesson')}>Create lesson</button> <button onClick={()=>run('quiz')}>Create quiz</button>
         <button className="secondary" onClick={()=>run('history')}>Saved drafts</button>
         {history.map((d,i)=><p key={i}><button className="secondary" onClick={()=>edit(d)}>{d.title}</button></p>)}
+      </article>
+      <article className="panel"><h2>04 ? Retrieval lab</h2>
+        <p>Expand search results for IDs. Label relevant passages for each test query as JSON. Index rows measure recall against exact search.</p>
+        <textarea value={labels} onChange={e=>label(e.target.value)} placeholder={'{"question":["passage-id"]}'}/>
+        <button onClick={()=>run('evaluate')}>Benchmark at K = {p.k}</button>
+        <div className="table-wrap"><table><thead><tr>{['Method','Hit','MRR','NDCG','Recall','ms'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+          <tbody>{report.map(r=><tr key={r.mode}><td>{r.mode}</td>{['hit','mrr','ndcg','recall','ms'].map(h=><td key={h}>{r[h]?.toFixed(3)??'?'}</td>)}</tr>)}</tbody>
+        </table></div>
       </article>
     </fieldset>
     <p role="status">{message}</p>
