@@ -1,3 +1,4 @@
+from ..services.rag.index import retire
 from pathlib import Path
 from uuid import uuid4
 from datetime import datetime, timezone
@@ -13,9 +14,10 @@ router = APIRouter(prefix="/api/materials", tags=["materials"])
 async def run_extraction(material_id: str, file_path: str):
     await extraction_jobs.update_one({"material_id": material_id}, {"$set": {"status": "processing", "updated_at": datetime.now(timezone.utc)}})
     try:
-        text = extract_file(Path(file_path))
+        sources = []
+        text = extract_file(Path(file_path), sources)
         if not text.strip(): raise ValueError("No readable text found")
-        await extracted_contents.replace_one({"material_id": material_id}, {"material_id": material_id, "original_text": text, "edited_text": text, "language": detect_language(text)}, upsert=True)
+        await extracted_contents.replace_one({"material_id": material_id}, {"material_id": material_id, "segments": sources, "original_text": text, "edited_text": text, "language": detect_language(text)}, upsert=True)
         await extraction_jobs.update_one({"material_id": material_id}, {"$set": {"status": "done", "error": None, "updated_at": datetime.now(timezone.utc)}})
         await materials.update_one({"id": material_id}, {"$set": {"status": "done"}})
     except Exception as exc:
@@ -76,8 +78,9 @@ async def retry(material_id: str, background: BackgroundTasks):
 
 @router.put("/{material_id}/text")
 async def edit_text(material_id: str, payload: TextEditIn):
-    result = await extracted_contents.update_one({"material_id": material_id}, {"$set": {"edited_text": payload.text, "language": payload.language}})
-    if not result.matched_count: raise HTTPException(404, "Extracted text not found")
+    result = await extracted_contents.find_one_and_update({"material_id": material_id}, {"$set": {"edited_text": payload.text, "language": payload.language}, "$unset": {"active": ""}})
+    if result is None: raise HTTPException(404, "Extracted text not found")
+    await retire(result.get("active"))
     return {"saved": True}
 
 @router.delete("/{material_id}", status_code=204)
@@ -85,5 +88,7 @@ async def delete_material(material_id: str):
     m = await materials.find_one_and_delete({"id": material_id})
     if not m: raise HTTPException(404, "Material not found")
     if m.get("file_path"): Path(m["file_path"]).unlink(missing_ok=True)
-    await extracted_contents.delete_many({"material_id": material_id})
+    doc = await extracted_contents.find_one_and_delete({"material_id": material_id})
+    if doc:
+        await retire(doc.get("active"))
     await extraction_jobs.delete_many({"material_id": material_id})

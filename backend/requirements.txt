@@ -12,3 +12,10 @@ transformers>=4.46
 sentencepiece>=0.2
 pytest>=8
 httpx>=0.28
+
+sentence-transformers>=3,<6
+chromadb>=1,<2
+rank-bm25
+scikit-learn
+faiss-cpu
+regex
