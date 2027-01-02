@@ -9,3 +9,6 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allo
 app.include_router(materials_router); app.include_router(tools_router); app.include_router(module2_router)
 @app.get("/api/health")
 def health(): return {"status":"ok", "module":1}
+
+from .routes.module3 import router as module3_router
+app.include_router(module3_router)
