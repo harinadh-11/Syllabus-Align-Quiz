@@ -1,15 +1,15 @@
-# Syllabus Align Quiz — Modules 1 & 2
+# Syllabus Align Quiz — Modules 1-3
 
 A college Generative AI project workspace.
 
 - **Module 1:** Content intake & tokenization (PDF/image/video extraction, editable extracted text, language detection, tokenizer comparison, token economics, model reference data, AI concept explainers).
 - **Module 2:** Foundations of Generative Models (next-token probability viewer & autoregressive stepping, decoding playground comparing temperature / top-k / top-p, educational self-attention & multi-head attention viewer, Transformer block explainers with interactive positional encoding & LayerNorm demos, BERT vs GPT vs T5 comparison/demos, and scaling / pre-training / fine-tuning / alignment / limitations explainers).
 
-Lesson-plan/quiz generation, RAG, vector stores, and actual fine-tuning remain out of scope.
+- **Module 3** builds lesson plans and quizzes with local retrieval and cited generation. See [the classroom guide](MODULE3.md).
 
 ## Architecture
-- `frontend/`: React + TypeScript + Vite dashboard (`Module 1` and `Module 2` switcher).
-- `backend/`: FastAPI routes, extraction/tokenization/cost services (Module 1), CPU model runtime/generation/attention/architecture services (Module 2), and MongoDB persistence (Module 1 only).
+- `frontend/`: React + TypeScript + Vite dashboard (Modules 1-3).
+- `backend/`: FastAPI routes, extraction/tokenization/cost services (Module 1), CPU model runtime/generation/attention/architecture services (Module 2), and MongoDB persistence (Modules 1 and 3).
 - `backend/app/data/model_config.json`: sole source of Module 1 model metadata and pricing.
 - MongoDB collections (Module 1): `materials`, `extracted_contents`, `extraction_jobs`. Token arrays and model configurations are not persisted.
 

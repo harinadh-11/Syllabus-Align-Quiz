@@ -3,6 +3,11 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, ConfigDict
 from ..services.rag.index import build, current, worker
 from ..services.rag.search import rank
+from ..services.rag.context import gather
+from ..services.rag.generate import Evidence, generate
+from ..database.mongo import db
+from datetime import datetime, timezone
+from ..services.rag.evaluation import evaluate, benchmark
 
 router = APIRouter(prefix="/api/module3", tags=["Module III"])
 
@@ -33,10 +38,6 @@ class Search(BaseModel):
 @router.post("/search")
 async def search(p: Search):
     return await worker(rank, await current(p.ids), p.query, p.mode, p.k)
-
-
-from ..services.rag.context import gather
-from ..services.rag.generate import Evidence, generate
 
 
 class Plan(Search):
@@ -107,12 +108,11 @@ async def quiz(p: Plan):
     return dict(output=output, sources=rows, missing=missing)
 
 
-from ..database.mongo import db
-from datetime import datetime, timezone
-
-
 @router.post("/save")
 async def save(draft: dict):
+    if (not isinstance(draft.get("title"), str) or not isinstance(draft.get("body"), str)
+            or not isinstance(draft.get("missing"), list) or not isinstance(draft.get("sources"), list)):
+        raise HTTPException(422, "Invalid draft")
     await db.generations.insert_one({"draft": draft, "saved": datetime.now(timezone.utc)})
     return {"saved": True}
 
@@ -120,9 +120,6 @@ async def save(draft: dict):
 @router.get("/history")
 async def history():
     return [r["draft"] async for r in db.generations.find().sort("saved", -1).limit(25)]
-
-
-from ..services.rag.evaluation import evaluate, benchmark
 
 
 class Cases(BaseModel):

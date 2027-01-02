@@ -4,8 +4,12 @@ from ...config import settings
 
 @lru_cache(maxsize=1)
 def encoder():
-    from sentence_transformers import SentenceTransformer
-    return SentenceTransformer(settings.embedding_model, device="cpu", cache_folder="model_cache")
+    from fastapi import HTTPException
+    try:
+        from sentence_transformers import SentenceTransformer
+        return SentenceTransformer(settings.embedding_model, device="cpu", cache_folder="model_cache")
+    except Exception as exc:
+        raise HTTPException(503, "Cannot load the embedding model. Check dependencies and model cache.") from exc
 
 
 def embed(texts, prefix="passage"):
