@@ -33,3 +33,41 @@ class Search(BaseModel):
 @router.post("/search")
 async def search(p: Search):
     return await worker(rank, await current(p.ids), p.query, p.mode, p.k)
+
+
+from ..services.rag.context import gather
+from ..services.rag.generate import Evidence, generate
+
+
+class Plan(Search):
+    grade: str = ""
+    subject: str = ""
+    chapter: str = ""
+    minutes: int = Field(45, ge=5, le=180)
+    difficulty: Literal["easy", "medium", "hard"] = "medium"
+    count: int = Field(5, ge=1, le=15)
+    kind: Literal["MCQ", "True/False", "Short answer", "Fill in the blank"] = "MCQ"
+
+
+class Step(Evidence):
+    activity: str
+    minutes: int = Field(gt=0)
+    instruction: str
+
+
+class Lesson(BaseModel):
+    objectives: list[str]
+    prerequisites: str
+    items: list[Step]
+    assessment: str
+    homework: str
+
+
+@router.post("/create/lesson")
+async def lesson(p: Plan):
+    rows, missing = await worker(gather, await current(p.ids), p)
+    task = f"Lesson with introduction, teaching and practice totaling {p.minutes} minutes for grade {p.grade}, {p.subject}, {p.chapter}."
+    output = await generate(Lesson, task, rows)
+    if sum(item["minutes"] for item in output["items"]) != p.minutes:
+        raise HTTPException(502, "Lesson duration mismatch. Retry.")
+    return dict(output=output, sources=rows, missing=missing)
