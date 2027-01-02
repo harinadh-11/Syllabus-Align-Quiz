@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     module2_t5_model: str = "t5-small"
     module2_max_new_tokens: int = 24
     module2_local_files_only: bool = False
+    embedding_model: str = "intfloat/multilingual-e5-small"
+    chroma_dir: str = ".chroma"
+    ollama_model: str = "qwen2.5:3b"
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 settings = Settings()

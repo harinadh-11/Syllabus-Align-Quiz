@@ -12,3 +12,6 @@ model_caches/
 node_modules/
 dist/
 .DS_Store
+
+.chroma/
+*.tsbuildinfo
